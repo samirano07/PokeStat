@@ -63,7 +63,7 @@
     return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#1b1f2a" : "#fff";
   };
 
-  const state = { roster: [], current: null, shiny: false, gen: 0, matches: [], active: -1, ticket: 0, timer: null, seen: new Set() };
+  const state = { roster: [], current: null, shiny: false, gen: 0, matches: [], active: -1, ticket: 0, spriteTicket: 0, timer: null, seen: new Set() };
 
   /* ---------- Pokédex progress (kept in localStorage when allowed) ---------- */
   const KEY = "psl-seen";
@@ -109,18 +109,23 @@
   /* ---------- stage ---------- */
   function setSprite() {
     const mon = state.current;
+    const myTicket = ++state.spriteTicket;
     const useImg = mon && !mon.glitch;
     sprite.hidden = !useImg;
     mystery.hidden = !!useImg;
     mystery.classList.toggle("glitch", !!(mon && mon.glitch));
     $("#sprite-btn").setAttribute("aria-label", mon ? `Hear ${mon.n}’s cry` : "Mystery Pokémon");
-    if (!useImg) { sprite.removeAttribute("src"); return; }
+    if (!useImg) { sprite.onload = null; sprite.onerror = null; sprite.removeAttribute("src"); return; }
     stage.dataset.loading = "true";
     sprite.alt = mon.n + (state.shiny ? " (shiny)" : "");
     let step = 0;
-    const chain = [Lab.art(mon.id, state.shiny), Lab.art(mon.id, false), Lab.pixel(mon.id)];
-    sprite.onload = () => (stage.dataset.loading = "false");
+    const chain = [Lab.pixel(mon.id)];
+    sprite.onload = () => {
+      if (myTicket !== state.spriteTicket) return;
+      stage.dataset.loading = "false";
+    };
     sprite.onerror = () => {
+      if (myTicket !== state.spriteTicket) return;
       step++;
       if (step < chain.length) sprite.src = chain[step];
       else { sprite.hidden = true; mystery.hidden = false; stage.dataset.loading = "false"; }

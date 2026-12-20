@@ -4,3 +4,4 @@ __pycache__/
 Pokemon.csv
 data/
 .DS_Store
+/static/perler/

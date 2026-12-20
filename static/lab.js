@@ -7,7 +7,7 @@
     reduce,
     shiny: false,
     art: (id, shiny) => `${SPR}other/official-artwork/${shiny ? "shiny/" : ""}${id}.png`,
-    pixel: (id) => `${SPR}${id}.png`,
+    pixel: (id, shiny) => `${SPR}${shiny ? "shiny/" : ""}${id}.png`,
     icon: (id) => `${SPR}versions/generation-viii/icons/${id}.png`,
     cry: (id) => `https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/${id}.ogg`,
     onWild: null,

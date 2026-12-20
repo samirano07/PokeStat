@@ -119,7 +119,7 @@
     stage.dataset.loading = "true";
     sprite.alt = mon.n + (state.shiny ? " (shiny)" : "");
     let step = 0;
-    const chain = [Lab.pixel(mon.id)];
+    const chain = state.shiny ? [Lab.pixel(mon.id, true), Lab.pixel(mon.id, false)] : [Lab.pixel(mon.id, false)];
     sprite.onload = () => {
       if (myTicket !== state.spriteTicket) return;
       stage.dataset.loading = "false";

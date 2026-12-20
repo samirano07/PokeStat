@@ -1,0 +1,234 @@
+{
+  "winner": "Gradient Boosting",
+  "models": {
+    "Original Decision Tree": {
+      "cv_f1": 0.591602986385595,
+      "cv_sd": 0.11867035937695271,
+      "accuracy": 0.925,
+      "precision": 0.5384615384615384,
+      "recall": 0.5384615384615384,
+      "f1": 0.5384615384615384,
+      "matrix": [
+        [
+          141,
+          6
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "config": {
+        "derived": false,
+        "balance": "plain",
+        "threshold": 0.5
+      }
+    },
+    "Majority baseline": {
+      "cv_f1": 0.0,
+      "cv_sd": 0.0,
+      "accuracy": 0.91875,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "matrix": [
+        [
+          147,
+          0
+        ],
+        [
+          13,
+          0
+        ]
+      ],
+      "config": {
+        "derived": false,
+        "balance": "plain",
+        "threshold": 0.5
+      }
+    },
+    "Decision Tree": {
+      "cv_f1": 0.7066666666666668,
+      "cv_sd": 0.12557712575334593,
+      "accuracy": 0.9375,
+      "precision": 0.5652173913043478,
+      "recall": 1.0,
+      "f1": 0.7222222222222222,
+      "matrix": [
+        [
+          137,
+          10
+        ],
+        [
+          0,
+          13
+        ]
+      ],
+      "config": {
+        "derived": true,
+        "balance": "weighted",
+        "threshold": 0.7,
+        "depth": 3,
+        "estimators": null
+      }
+    },
+    "Bagging": {
+      "cv_f1": 0.7180311212702759,
+      "cv_sd": 0.10383143996181479,
+      "accuracy": 0.9375,
+      "precision": 0.5652173913043478,
+      "recall": 1.0,
+      "f1": 0.7222222222222222,
+      "matrix": [
+        [
+          137,
+          10
+        ],
+        [
+          0,
+          13
+        ]
+      ],
+      "config": {
+        "derived": true,
+        "balance": "weighted",
+        "threshold": 0.5,
+        "depth": 5,
+        "estimators": 32
+      }
+    },
+    "Gradient Boosting": {
+      "cv_f1": 0.7588170450239415,
+      "cv_sd": 0.08731604292082301,
+      "accuracy": 0.95625,
+      "precision": 0.65,
+      "recall": 1.0,
+      "f1": 0.7878787878787878,
+      "matrix": [
+        [
+          140,
+          7
+        ],
+        [
+          0,
+          13
+        ]
+      ],
+      "config": {
+        "derived": true,
+        "balance": "plain",
+        "threshold": 0.2,
+        "depth": 2,
+        "estimators": 80
+      }
+    }
+  },
+  "rows": 800,
+  "legendary": 65,
+  "train_rows": 640,
+  "train_legendary": 52,
+  "test_rows": 160,
+  "test_legendary": 13,
+  "groups": 721,
+  "duplicates": 6,
+  "train_duplicates": 0,
+  "conflicts": 1,
+  "balance_scores": {
+    "Decision Tree": {
+      "plain": 0.7402962962962963,
+      "weighted": 0.755047619047619,
+      "interpolation": 0.7398402457757297
+    },
+    "Bagging": {
+      "plain": 0.7582503009789366,
+      "weighted": 0.7601679929266136,
+      "interpolation": 0.7542266009852218
+    },
+    "Gradient Boosting": {
+      "plain": 0.7583304970891179,
+      "weighted": 0.742147418354315,
+      "interpolation": 0.7380198447784655
+    }
+  },
+  "sha256": "02eabc49d3c70bc1e150891bdb9acb254910adfdfc12a6020c7b7117b2eca32f",
+  "examples": [
+    {
+      "name": "Ivysaur",
+      "actual": 0,
+      "predicted": 0,
+      "stats": {
+        "HP": 60,
+        "Attack": 62,
+        "Defense": 63,
+        "Sp. Atk": 80,
+        "Sp. Def": 80,
+        "Speed": 60
+      }
+    },
+    {
+      "name": "Pidgey",
+      "actual": 0,
+      "predicted": 0,
+      "stats": {
+        "HP": 40,
+        "Attack": 45,
+        "Defense": 40,
+        "Sp. Atk": 35,
+        "Sp. Def": 35,
+        "Speed": 56
+      }
+    },
+    {
+      "name": "Zapdos",
+      "actual": 1,
+      "predicted": 1,
+      "stats": {
+        "HP": 90,
+        "Attack": 90,
+        "Defense": 85,
+        "Sp. Atk": 125,
+        "Sp. Def": 90,
+        "Speed": 100
+      }
+    },
+    {
+      "name": "Lugia",
+      "actual": 1,
+      "predicted": 1,
+      "stats": {
+        "HP": 106,
+        "Attack": 90,
+        "Defense": 130,
+        "Sp. Atk": 90,
+        "Sp. Def": 154,
+        "Speed": 110
+      }
+    },
+    {
+      "name": "Mew",
+      "actual": 0,
+      "predicted": 1,
+      "stats": {
+        "HP": 100,
+        "Attack": 100,
+        "Defense": 100,
+        "Sp. Atk": 100,
+        "Sp. Def": 100,
+        "Speed": 100
+      }
+    },
+    {
+      "name": "Celebi",
+      "actual": 0,
+      "predicted": 1,
+      "stats": {
+        "HP": 100,
+        "Attack": 100,
+        "Defense": 100,
+        "Sp. Atk": 100,
+        "Sp. Def": 100,
+        "Speed": 100
+      }
+    }
+  ]
+}

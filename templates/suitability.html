@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Model suitability{% endblock %}
+{% block content %}
+<section class="hero">
+  <div><p class="eyebrow">Trainer’s notes</p><h1>Why <span>{{ metrics.winner }}</span>?</h1><p class="lead">Selection was based on the mean grouped validation F1 for the Legendary class.</p></div>
+</section>
+<div class="comparison-grid">
+  <section class="panel">
+    <h2 class="pixel-h">Selected configuration</h2>
+    {% set balance_labels = {'plain': 'Ordinary fitting', 'weighted': 'Class weighting', 'interpolation': 'Synthetic minority interpolation'} %}
+    <dl class="configuration">
+      <div><dt>Classifier</dt><dd>{{ metrics.winner }}</dd></div>
+      <div><dt>Grouped validation F1</dt><dd>{{ '%.3f' | format(winning.cv_f1) }}</dd></div>
+      <div><dt>Inputs</dt><dd>Six base stats{% if winning.config.derived %} + derived features{% endif %}</dd></div>
+      <div><dt>Class handling</dt><dd>{{ balance_labels.get(winning.config.balance, winning.config.balance) }}</dd></div>
+      <div><dt>Legendary threshold</dt><dd>{{ '%.2f' | format(winning.config.threshold) }}</dd></div>
+    </dl>
+  </section>
+  <section class="panel">
+    <h2 class="pixel-h">How to interpret a prediction</h2>
+    <p>The app classifies a Pokémon from its base stats. It can help explore patterns in the dataset’s labels.</p>
+    <p>On the original holdout, the model detected {{ winning.matrix[1][1] }} of {{ metrics.test_legendary }} Legendary forms and flagged {{ winning.matrix[0][1] }} non-Legendary forms.</p>
+    <p>The score is uncalibrated. The dataset covers generations I–VI and includes Pokémon with identical stat profiles and different labels. The holdout was reused for comparison.</p>
+    <a class="text-link" href="{{ url_for('report') }}">Read the evaluation report <span aria-hidden="true">↗</span></a>
+  </section>
+</div>
+{% endblock %}

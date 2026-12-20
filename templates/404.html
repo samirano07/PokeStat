@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Route blocked{% endblock %}
+{% block content %}
+<section class="panel lost">
+  <img class="lost-sprite" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/143.png" alt="Snorlax sleeping across the path" width="240" height="240" onerror="this.hidden=true">
+  <p class="eyebrow">Error 404</p>
+  <h1>A wild Snorlax blocks the path!</h1>
+  <p class="lead">This page doesn’t exist, and Snorlax isn’t moving until someone plays the Poké Flute. Head back to the Pokédex instead.</p>
+  <div class="form-actions" style="justify-content:center"><a class="button" href="{{ url_for('demo') }}">Back to the Pokédex <span aria-hidden="true">→</span></a></div>
+</section>
+{% endblock %}

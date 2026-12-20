@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Compare models{% endblock %}
+{% block content %}
+<section class="hero">
+  <div><p class="eyebrow">Trainer battle</p><h1>Compare <span>models</span></h1><p class="lead">Explore how the classifiers performed on a dataset of {{ metrics.rows }} Pokémon forms, including {{ metrics.legendary }} labeled Legendary.</p></div>
+</section>
+<div class="comparison-grid">
+  <section class="panel" aria-labelledby="ranking">
+    <h2 id="ranking" class="pixel-h">Grouped validation F1</h2>
+    <p class="help">Mean F1 for the Legendary class on the outer training folds.</p>
+    <div class="ranking">
+      {% for name, row in metrics.models.items() | sort(attribute='1.cv_f1', reverse=true) %}
+      <div class="ranking-row{% if name == metrics.winner %} winner{% endif %}">
+        <div><span>{% if name == metrics.winner %}<span aria-hidden="true">🏆</span> {% endif %}{{ name }}{% if name == metrics.winner %}<small>Selected</small>{% endif %}</span><strong>{{ '%.3f' | format(row.cv_f1) }}</strong></div>
+        <div class="ranking-track" aria-hidden="true"><b>HP</b><div><i style="width: {{ row.cv_f1 * 100 }}%"></i></div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="panel" aria-labelledby="matrix">
+    <h2 id="matrix" class="pixel-h">Holdout confusion matrix</h2>
+    <p class="help">{{ metrics.winner }} · {{ metrics.test_rows }} evaluated forms</p>
+    <div class="table-scroll">
+      <table class="matrix">
+        <thead><tr><th scope="col">Actual label</th><th scope="col">Predicted<br>non-Legendary</th><th scope="col">Predicted<br>Legendary</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Non-Legendary</th><td class="correct">{{ winning.matrix[0][0] }}</td><td>{{ winning.matrix[0][1] }}</td></tr>
+          <tr><th scope="row">Legendary</th><td>{{ winning.matrix[1][0] }}</td><td class="correct">{{ winning.matrix[1][1] }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<section class="panel results-table" aria-labelledby="complete-results">
+  <h2 id="complete-results" class="pixel-h">Complete results</h2>
+  <p class="help">Precision, recall, and F1 refer to the Legendary class. The test columns use the original holdout.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable model results">
+    <table>
+      <thead><tr><th scope="col">Model</th><th scope="col">CV F1</th><th scope="col">Test F1</th><th scope="col">Test precision</th><th scope="col">Test recall</th><th scope="col">Test accuracy</th></tr></thead>
+      <tbody>
+      {% for name, row in metrics.models.items() %}
+      <tr{% if name == metrics.winner %} class="selected"{% endif %}><th scope="row">{{ name }}{% if name == metrics.winner %}<small>Selected</small>{% endif %}</th>
+      {% for key in ['cv_f1','f1','precision','recall','accuracy'] %}<td>{{ '%.3f' | format(row[key]) }}</td>{% endfor %}
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

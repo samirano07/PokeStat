@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Predict Legendary status{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">Legendary scanner</p>
+    <h1>Gotta predict <span>’em all!</span></h1>
+    <p class="lead">Pick any of {{ '{:,}'.format(roster_count) }} Pokémon forms, or dial in your own stats, and the classifier will tell you whether it has Legendary energy.</p>
+  </div>
+  <div class="hero-side">
+    <div class="hero-model"><span>Current classifier</span><strong>{{ metrics.winner }}</strong><a href="{{ url_for('suitability') }}">Why this model? <span aria-hidden="true">→</span></a></div>
+    <div class="dexmeter" id="dexmeter">
+      <div><span>Pokédex scanned</span><strong><output id="seen-count">0</output> / <span id="seen-total">{{ roster_count }}</span></strong></div>
+      <div class="meter" aria-hidden="true"><i id="seen-fill"></i></div>
+      <button type="button" class="linkish" id="seen-reset" hidden>Reset progress</button>
+    </div>
+  </div>
+</section>
+
+<section class="panel finder" aria-labelledby="finder-heading">
+  <div class="finder-top">
+    <h2 id="finder-heading" class="pixel-h">Find a Pokémon</h2>
+    <div class="quick">
+      <button type="button" class="chip-btn" id="btn-random"><span aria-hidden="true">🎲</span> Random encounter</button>
+      <button type="button" class="chip-btn" id="btn-legend"><span aria-hidden="true">👑</span> Legendary hunt</button>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <label for="pokemon-search" class="sr-only">Search Pokémon by name, Pokédex number, or type</label>
+    <span class="search-icon" aria-hidden="true">🔍</span>
+    <input id="pokemon-search" type="text" role="combobox" aria-expanded="false" aria-controls="pokemon-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Loading the Pokédex…" disabled>
+    <kbd class="slash" aria-hidden="true">/</kbd>
+    <ul id="pokemon-list" class="results" role="listbox" aria-label="Matching Pokémon" hidden></ul>
+  </div>
+  <div class="gens" role="group" aria-label="Filter by generation">
+    <button type="button" class="gen-chip" data-gen="0" aria-pressed="true">All</button>
+    {% for g in ['I','II','III','IV','V','VI','VII','VIII','IX'] %}<button type="button" class="gen-chip" data-gen="{{ loop.index }}" aria-pressed="false" title="Generation {{ g }}">{{ g }}</button>{% endfor %}
+  </div>
+  <p class="help" id="list-status" aria-live="polite">Search by name (“char”), number (“#25”) or type (“dragon”). Press <kbd>/</kbd> to jump here, <kbd>[</kbd> <kbd>]</kbd> to flip through the Pokédex.</p>
+</section>
+
+<div class="workspace" id="workspace">
+  <section class="panel stage-panel" aria-labelledby="stage-name">
+    <div class="stage" id="stage" data-state="empty">
+      <div class="stage-top">
+        <span class="dex-no" id="stage-dex">No. ???</span>
+        <span class="badge-ds" id="stage-badge" hidden></span>
+      </div>
+      <button type="button" class="sprite-btn" id="sprite-btn" aria-label="Hear this Pokémon’s cry">
+        <span class="mystery" id="mystery" aria-hidden="true"><i></i></span>
+        <img id="pokemon-sprite" alt="" width="260" height="260" hidden>
+      </button>
+      <div class="floor" aria-hidden="true"></div>
+      <div class="nameplate">
+        <button type="button" class="nav-arrow" id="btn-prev" aria-label="Previous Pokémon">◀</button>
+        <div class="nameplate-text">
+          <h2 id="stage-name">Choose a Pokémon</h2>
+          <div class="types" id="stage-types"></div>
+        </div>
+        <button type="button" class="nav-arrow" id="btn-next" aria-label="Next Pokémon">▶</button>
+      </div>
+      <div class="stage-meta"><span id="stage-gen">—</span><span id="stage-bst">Total —</span></div>
+      <div class="stage-actions">
+        <button type="button" class="chip-btn" id="btn-cry"><span aria-hidden="true">🔊</span> Cry</button>
+        <button type="button" class="chip-btn" id="btn-shiny" aria-pressed="false"><span aria-hidden="true">✨</span> Shiny</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel inputs-panel" aria-labelledby="base-stats">
+    <h2 id="base-stats" class="pixel-h">Base stats</h2>
+    <form id="prediction-form" data-endpoint="{{ url_for('predict') }}" novalidate>
+      <p class="help" id="stat-range">Loaded from the Pokédex, or type your own. Each stat is a whole number from 1 to 255.</p>
+      <div class="stat-rows">
+        {% for stat in stats %}
+        <div class="stat-row" data-stat="{{ loop.index0 }}">
+          <label for="stat-{{ loop.index0 }}">{{ stat }}</label>
+          <div class="bar" aria-hidden="true"><i></i></div>
+          <input id="stat-{{ loop.index0 }}" name="{{ stat }}" type="number" required min="1" max="255" step="1" inputmode="numeric" aria-describedby="stat-range" placeholder="—">
+        </div>
+        {% endfor %}
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="button big">Run Legendary scan <span aria-hidden="true">→</span></button>
+        <button type="reset" class="quiet-button">Clear</button>
+      </div>
+    </form>
+    <noscript><p>Enable JavaScript to run predictions.</p></noscript>
+
+    <div class="battle-box" id="output" role="status" aria-live="polite" aria-atomic="true">
+      <p id="result-message" class="dialog">Choose a Pokémon or type some stats to begin.</p>
+      <div id="prediction-details" hidden>
+        <strong id="verdict" class="verdict"></strong>
+        <p id="verdict-flavor" class="flavor"></p>
+        <div class="score-row"><span>Legendary score</span><strong id="score"></strong></div>
+        <div class="score-track" aria-hidden="true"><span id="score-fill"></span><i id="threshold-marker"></i></div>
+        <p class="help" id="score-note"></p>
+        <p id="actual-label" class="compare" hidden></p>
+        <p id="quip" class="quip" hidden></p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="metrics-strip" aria-label="Current evaluation summary">
+  <div><span>Grouped validation F1</span><strong>{{ '%.3f' | format(winning.cv_f1) }}</strong></div>
+  <div><span>Holdout F1</span><strong>{{ '%.3f' | format(winning.f1) }}</strong></div>
+  <div><span>Legendary forms detected</span><strong>{{ winning.matrix[1][1] }} / {{ metrics.test_legendary }}</strong></div>
+  <a href="{{ url_for('comparison') }}">View results <span aria-hidden="true">→</span></a>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='predict.js') }}" defer></script>{% endblock %}
